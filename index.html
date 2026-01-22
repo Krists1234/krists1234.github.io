@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+<meta charset="UTF-8">
+<title>Liepāja – informatīvais ekrāns</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+margin: 0;
+background: linear-gradient(135deg, #0b2a44, #102f4e);
+background-size: 400% 400%;
+animation: bgMove 180s ease-in-out infinite;
+color: #ffffff;
+font-family: "Segoe UI", Arial, sans-serif;
+height: 100vh;
+overflow: hidden;
+}
+
+@keyframes bgMove {
+0% { background-position: 0% 50%; }
+50% { background-position: 100% 50%; }
+100% { background-position: 0% 50%; }
+}
+
+.container {
+display: grid;
+grid-template-rows: auto 1fr auto;
+height: 100vh;
+padding: 40px;
+box-sizing: border-box;
+animation: drift 120s linear infinite alternate;
+}
+
+@keyframes drift {
+from { transform: translate(0px, 0px); }
+to { transform: translate(20px, 15px); }
+}
+
+.header {
+font-size: 34px;
+font-weight: 600;
+letter-spacing: 1px;
+border-bottom: 2px solid rgba(255,255,255,0.2);
+padding-bottom: 15px;
+}
+
+.main {
+display: grid;
+grid-template-columns: 1fr 1fr;
+align-items: center;
+gap: 40px;
+}
+
+.time {
+font-size: 90px;
+font-weight: 700;
+animation: pulse 12s ease-in-out infinite;
+}
+
+.date {
+font-size: 28px;
+opacity: 0.9;
+}
+
+.holiday {
+margin-top: 15px;
+font-size: 26px;
+color: #ffd966;
+}
+
+.weather {
+text-align: right;
+animation: pulse 14s ease-in-out infinite;
+}
+
+.temp {
+font-size: 80px;
+font-weight: 700;
+}
+
+.weather-desc {
+font-size: 28px;
+opacity: 0.9;
+}
+
+.footer {
+font-size: 18px;
+opacity: 0.6;
+text-align: center;
+border-top: 2px solid rgba(255,255,255,0.15);
+padding-top: 15px;
+}
+
+@keyframes pulse {
+0% { opacity: 0.92; transform: translateY(0px); }
+50% { opacity: 1; transform: translateY(-2px); }
+100% { opacity: 0.92; transform: translateY(0px); }
+}
+</style>
+</head>
+
+<body>
+<div class="container" id="container">
+
+<div class="header">
+Latvijas Ieslodzījumu vietu pārvalde · Liepāja
+</div>
+
+<div class="main">
+<div>
+<div class="time" id="time">--:--</div>
+<div class="date" id="date">----</div>
+<div class="holiday" id="holiday"></div>
+</div>
+
+<div class="weather">
+<div class="temp" id="temp">--°C</div>
+<div class="weather-desc" id="weather">Laikapstākļi Liepājā</div>
+</div>
+</div>
+
+<div class="footer">
+Informatīvs publiskais ekrāns · Bez skaņas
+</div>
+
+</div>
+
+<script>
+// ===== Laiks =====
+function updateTime() {
+const now = new Date();
+document.getElementById('time').textContent =
+now.toLocaleTimeString('lv-LV', { hour: '2-digit', minute: '2-digit' });
+
+const date = now.toLocaleDateString('lv-LV', {
+weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+});
+document.getElementById('date').textContent =
+date.charAt(0).toUpperCase() + date.slice(1);
+}
+setInterval(updateTime, 1000);
+updateTime();
+
+// ===== Svētki =====
+const holidays = {
+"01-01": "Jaunais gads",
+"05-01": "Darba svētki",
+"05-04": "Neatkarības atjaunošanas diena",
+"06-23": "Līgo diena",
+"06-24": "Jāņu diena",
+"11-18": "Latvijas Republikas proklamēšanas diena",
+"12-24": "Ziemassvētku vakars",
+"12-25": "Pirmie Ziemassvētki",
+"12-26": "Otrie Ziemassvētki",
+"12-31": "Vecgada diena"
+};
+
+const today = new Date();
+const key = String(today.getMonth()+1).padStart(2,'0') + "-" +
+String(today.getDate()).padStart(2,'0');
+if (holidays[key]) {
+document.getElementById('holiday').textContent =
+"🇱🇻 Šodien svētku diena: " + holidays[key];
+}
+
+// ===== Laikapstākļi Liepājā =====
+fetch("https://api.open-meteo.com/v1/forecast?latitude=56.51&longitude=21.01&current_weather=true")
+.then(r => r.json())
+.then(d => {
+document.getElementById('temp').textContent =
+Math.round(d.current_weather.temperature) + "°C";
+});
+</script>
+
+</body>
+</html>
